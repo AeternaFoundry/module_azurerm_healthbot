@@ -20,6 +20,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.healthbots : (
+        (length(v.name) >= 2 && length(v.name) <= 64) && (can(regex("^[a-zA-Z0-9][a-zA-Z0-9_.-]*$", v.name)))
+      )
+    ])
+    error_message = "all of: must be between 2 and 64 characters"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthbots : (
         length(v.resource_group_name) <= 90
       )
     ])
@@ -44,11 +52,27 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.healthbots : (
+        can(regex("^[-\\w._()]+$", v.resource_group_name))
+      )
+    ])
+    error_message = "[from resourcegroups.ValidateName: must match ^[-\\w._()]+$]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthbots : (
+        contains(["C1", "C0", "F0", "PES", "S1"], v.sku_name)
+      )
+    ])
+    error_message = "must be one of: C1, C0, F0, PES, S1"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.healthbots : (
         v.tags == null || (length(v.tags) <= 50)
       )
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 7 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
