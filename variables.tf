@@ -8,6 +8,11 @@ Required:
     - sku_name
 Optional:
     - tags
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -16,6 +21,12 @@ EOT
     resource_group_name = string
     sku_name            = string
     tags                = optional(map(string))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([
@@ -23,7 +34,7 @@ EOT
         (length(v.name) >= 2 && length(v.name) <= 64) && (can(regex("^[a-zA-Z0-9][a-zA-Z0-9_.-]*$", v.name)))
       )
     ])
-    error_message = "all of: must be between 2 and 64 characters"
+    error_message = "all of: must be between 2 and 64 characters; must match ^[a-zA-Z0-9][a-zA-Z0-9_.-]*$"
   }
   validation {
     condition = alltrue([
